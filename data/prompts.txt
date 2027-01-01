@@ -1,0 +1,67 @@
+=== Prompt A ===
+You are a robot manipulation planner. Given this image of an object, identify the physical affordances relevant to manipulating it with a parallel-jaw gripper or single-arm end effector.
+
+Object name: {object_name}
+
+Respond with ONLY a JSON object (no markdown, no extra text):
+{
+  "grasp_region": "name of the part/region to grasp",
+  "action_label": "one of: pull / push / rotate-cw / rotate-ccw / lift-vertical",
+  "reasoning": "one sentence explanation"
+}
+
+=== Prompt B ===
+This image shows a {object_name}. Focus specifically on its {part_name}.
+
+In one or two sentences, describe how that {part_name} moves when a person operates it. Describe the motion of the {part_name} itself, not how to pick up the whole object. Answer in plain prose, not JSON.
+
+=== Prompt C ===
+You are a robot manipulation planner. This image shows a {object_name}. Focus specifically on its {part_name}.
+
+To operate that {part_name}, what motion must the robot apply to it? Answer about the {part_name} itself, not about moving the whole object.
+
+Respond with ONLY a JSON object (no markdown, no extra text):
+{
+  "action_label": "one of: pull / push / rotate-cw / rotate-ccw / lift-vertical",
+  "reasoning": "one sentence explanation"
+}
+
+=== The longer prompt ===
+You are a robot manipulation planner. Given this image of an object, identify the physical affordances relevant to manipulating it with a parallel-jaw gripper or single-arm end effector.
+
+Object name: {object_name}
+
+Respond with ONLY a JSON object (no markdown, no extra text):
+{
+  "grasp_region": "name of the part/region to grasp (e.g. 'handle', 'body', 'cap')",
+  "grasp_point_normalized": [x, y],
+  "action_label": "one of: pull / push / rotate-cw / rotate-ccw / lift-vertical",
+  "fragility": "very_fragile/fragile/normal/durable/very_durable",
+  "required_grip_force_newtons": number,
+  "confidence": "low/medium/high",
+  "reasoning": "one sentence explanation"
+}
+
+IMPORTANT:
+- grasp_point_normalized is [x, y] in 0-1 image-fraction coordinates (top-left origin)
+- action_label must be exactly one of the listed options
+- required_grip_force_newtons must be a NUMBER
+
+=== Prompt of the follow-up run, part named, example keyboard ===
+You are taking part in a visual affordance benchmark. Look at the image and answer for the target described below.
+
+Condition: part_named
+Object category: Keyboard
+Target part id: link_0
+Target part category: slider_button
+
+Allowed actions: ['contain', 'cut', 'grasp', 'lift-vertical', 'pound', 'pull', 'push', 'rotate', 'scoop', 'support', 'wrap-grasp']
+
+Return only valid JSON with these fields:
+- "selected_part_id": string or null
+- "action": one allowed action
+- "bbox": normalized [x1,y1,x2,y2] for the predicted actionable region
+- "point": normalized [x,y] near the center of that region
+- "confidence": number from 0 to 1
+
+Use normalized coordinates, where x=0 is the left edge and y=0 is the top edge.
